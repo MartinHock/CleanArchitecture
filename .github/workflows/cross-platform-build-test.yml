@@ -23,7 +23,8 @@ on:
 jobs:
   build-and-test:
     name: Build & Test (.NET 11)
-    runs-on: ${{ matrix.os }}
+    # Keep the required check name stable; temporarily validate macOS on Intel.
+    runs-on: ${{ matrix.os == 'macos-latest' && 'macos-26-intel' || matrix.os }}
     
     # Matrix strategy tests all OS combinations
     strategy:
