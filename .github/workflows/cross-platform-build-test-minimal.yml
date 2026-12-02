@@ -16,7 +16,8 @@ on:
 jobs:
   build:
     name: Build
-    runs-on: ${{ matrix.os }}
+    # Keep the required check name stable; temporarily validate macOS on Intel.
+    runs-on: ${{ matrix.os == 'macos-latest' && 'macos-26-intel' || matrix.os }}
 
     strategy:
       matrix:
