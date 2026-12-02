@@ -60,12 +60,6 @@ jobs:
         id: build
         run: dotnet build Clean.Architecture.slnx --configuration ${{ matrix.configuration }} --no-restore --verbosity minimal
 
-      # Build the complete sample solution on each platform; sample tests remain Ubuntu-only.
-      - name: Restore Sample solution
-        run: dotnet restore sample/NimblePros.SampleToDo.slnx --verbosity minimal
-
-      - name: Build Sample solution
-        run: dotnet build sample/NimblePros.SampleToDo.slnx --configuration ${{ matrix.configuration }} --no-restore --verbosity minimal
 
       # MTP v2 writes TRX and Cobertura reports to the requested results directory.
       - name: Run Unit Tests (${{ matrix.configuration }})
@@ -126,9 +120,13 @@ jobs:
         with:
           dotnet-version: '11.0.x'
           dotnet-quality: 'ga'
-      # Run the sample test projects directly; the AspireHost is not required for these tests.
+      - name: Restore Sample solution
+        run: dotnet restore sample/NimblePros.SampleToDo.slnx --verbosity minimal
+      - name: Build Sample solution
+        run: dotnet build sample/NimblePros.SampleToDo.slnx --configuration Release --no-restore --verbosity minimal
+      # Run MTP tests using the already built sample solution.
       - name: Run sample test projects
         run: |
-          dotnet test --project sample/tests/NimblePros.SampleToDo.UnitTests/NimblePros.SampleToDo.UnitTests.csproj --configuration Release --minimum-expected-tests 1
-          dotnet test --project sample/tests/NimblePros.SampleToDo.IntegrationTests/NimblePros.SampleToDo.IntegrationTests.csproj --configuration Release --minimum-expected-tests 1
-          dotnet test --project sample/tests/NimblePros.SampleToDo.FunctionalTests/NimblePros.SampleToDo.FunctionalTests.csproj --configuration Release --minimum-expected-tests 1
+          dotnet test --project sample/tests/NimblePros.SampleToDo.UnitTests/NimblePros.SampleToDo.UnitTests.csproj --configuration Release --no-build --minimum-expected-tests 1
+          dotnet test --project sample/tests/NimblePros.SampleToDo.IntegrationTests/NimblePros.SampleToDo.IntegrationTests.csproj --configuration Release --no-build --minimum-expected-tests 1
+          dotnet test --project sample/tests/NimblePros.SampleToDo.FunctionalTests/NimblePros.SampleToDo.FunctionalTests.csproj --configuration Release --no-build --minimum-expected-tests 1
