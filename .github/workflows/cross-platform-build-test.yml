@@ -48,6 +48,15 @@ jobs:
           dotnet-version: '11.0.x'
           dotnet-quality: 'ga'  # General Availability - stable release
 
+      - name: Reject legacy VSTest package references
+        if: matrix.os == 'ubuntu-latest'
+        shell: bash
+        run: |
+          if git grep -inE 'Include="(Microsoft\.NET\.Test\.Sdk|xunit\.runner\.visualstudio|xunit\.v3\.mtp-off|coverlet\.collector)"' -- '*.csproj' '*.props' '*.targets'; then
+            echo "Legacy VSTest package references are not allowed in native MTP projects."
+            exit 1
+          fi
+
       # Explicit restore with environment vars for faster first-run
       - name: Restore dependencies
         run: dotnet restore Clean.Architecture.slnx --verbosity normal

@@ -53,7 +53,7 @@ Run every test from the solution root:
 
 ```bash
 dotnet test                                    # everything in the solution
-dotnet test tests/Your.ProjectName.UnitTests   # one project
+dotnet test --project tests/Your.ProjectName.UnitTests   # one project
 ```
 
 | Project | What it tests | Database |
@@ -62,11 +62,11 @@ dotnet test tests/Your.ProjectName.UnitTests   # one project
 | `IntegrationTests` | `EfRepository` and EF Core persistence | EF Core InMemory provider, plus in-memory SQLite for behavior that needs a relational provider |
 | `FunctionalTests` | API endpoints, end to end, through `WebApplicationFactory`, using [Ardalis.HttpClientTestExtensions](https://github.com/ardalis/HttpClientTestExtensions) | SQL Server in Docker, or a SQLite file when Docker isn't available |
 
-The `tests` folder also has an `AspireTests` project, an empty placeholder for [Aspire integration tests](https://learn.microsoft.com/dotnet/aspire/testing/write-your-first-test). It isn't in the `.slnx`, so `dotnet test` doesn't run it.
+The `tests` folder also has an `AspireTests` project, a separate project for [Aspire integration tests](https://learn.microsoft.com/dotnet/aspire/testing/write-your-first-test). It isn't in the `.slnx`, so `dotnet test` doesn't run it.
 
 Conventions used throughout:
 
-- **xUnit v3**, via the `xunit.v3.mtp-off` package (xUnit v3 running on VSTest, so `dotnet test` and IDE test explorers work as usual)
+- **xUnit v3**, via the `xunit.v3` package with native Microsoft Testing Platform v2 selected in `global.json`.
 - **[Shouldly](https://docs.shouldly.org/)** assertions: `result.Id.ShouldBe(1)`
 - One test class per method or behavior under test, named for it (`ContributorConstructor`, `ContributorUpdateName`, `EfRepositoryAdd`), with test methods describing the expected outcome
 - Async tests use `TestContext.Current.CancellationToken`
@@ -92,29 +92,7 @@ Things to know:
 
 ## Running tests in parallel
 
-Parallelism is set in two places.
-
-**`.runsettings`** at the solution root (in both templates) runs test assemblies in parallel, using all available processors:
-
-```xml
-<RunSettings>
-  <RunConfiguration>
-    <MaxCpuCount>0</MaxCpuCount>
-    <DisableParallelization>false</DisableParallelization>
-  </RunConfiguration>
-  <xUnit>
-    <ParallelizeAssembly>true</ParallelizeAssembly>
-    <ParallelizeTestCollections>true</ParallelizeTestCollections>
-    <MaxParallelThreads>0</MaxParallelThreads>
-  </xUnit>
-</RunSettings>
-```
-
-Visual Studio picks up a `.runsettings` file in the solution root automatically. To choose one explicitly, use **Test > Configure Run Settings > Select Solution Wide runsettings File**. From the command line, pass it to `dotnet test`:
-
-```bash
-dotnet test --settings .runsettings
-```
+Native MTP controls test module execution; xUnit controls parallelism within each assembly. VSTest runsettings are not used.
 
 **`xunit.runner.json`** in each test project controls parallelism inside that assembly. All three projects allow it:
 
@@ -145,17 +123,17 @@ To turn off parallelism for a whole project, set both flags to `false` in its `x
 
 ## Code coverage
 
-The test projects reference `coverlet.collector`:
+The test projects use `Microsoft.Testing.Extensions.CodeCoverage` and `Microsoft.Testing.Extensions.TrxReport`:
 
 ```bash
-dotnet test --collect:"XPlat Code Coverage"
+dotnet test --results-directory TestResults -- --report-trx --coverage --coverage-output-format cobertura
 ```
 
-This writes a `coverage.cobertura.xml` per test project under `TestResults/`. To turn those into an HTML report, use [ReportGenerator](https://reportgenerator.io/):
+This writes a `*.cobertura.xml` per test project under `TestResults/`. To turn those into an HTML report, use [ReportGenerator](https://reportgenerator.io/):
 
 ```bash
 dotnet tool install --global dotnet-reportgenerator-globaltool
-reportgenerator -reports:"**/TestResults/**/coverage.cobertura.xml" -targetdir:coveragereport -reporttypes:Html
+reportgenerator -reports:"**/TestResults/**/*.cobertura.xml" -targetdir:coveragereport -reporttypes:Html
 ```
 
 ## Continuous integration
@@ -176,5 +154,4 @@ GitHub-hosted Ubuntu runners include Docker running Linux containers, so the fun
 ## Further reading
 
 - [xUnit: Running tests in parallel](https://xunit.net/docs/running-tests-in-parallel)
-- [Configure unit tests with a .runsettings file](https://learn.microsoft.com/visualstudio/test/configure-unit-tests-by-using-a-dot-runsettings-file)
 - [Testcontainers for .NET](https://dotnet.testcontainers.org/)

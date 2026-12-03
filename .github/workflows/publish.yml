@@ -45,7 +45,7 @@ jobs:
 
       # Validate tests pass before publishing
       - name: Test
-        run: dotnet test "${{ env.SOLUTION_FILE }}" --configuration Release --no-build --verbosity normal
+        run: dotnet test --solution "${{ env.SOLUTION_FILE }}" --configuration Release --no-build --verbosity normal
 
       # NuGet CLI needed for .nuspec packaging (dotnet pack doesn't support nuspec)
       - name: Setup NuGet

@@ -46,7 +46,7 @@ jobs:
         run: dotnet build ./Clean.Architecture.slnx -c Release
 
       - name: Test Full Template
-        run: dotnet test ./Clean.Architecture.slnx -c Release --no-build --verbosity normal
+        run: dotnet test --solution ./Clean.Architecture.slnx -c Release --no-build --verbosity normal
 
       - name: Build MinimalClean Template Solution
         run: dotnet build ./MinimalClean/MinimalClean.Architecture.slnx -c Release

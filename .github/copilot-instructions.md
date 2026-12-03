@@ -58,7 +58,7 @@ This is a **Clean Architecture template** for .NET 9 that demonstrates Domain-Dr
 ### Build & Test
 ```bash
 dotnet build Clean.Architecture.slnx
-dotnet test Clean.Architecture.slnx
+dotnet test --solution Clean.Architecture.slnx
 ```
 
 ### Entity Framework Migrations
