@@ -51,8 +51,8 @@ public sealed class ListIncompleteItemsQueryServiceTests : IDisposable
 
     var items = (await service.ListAsync(projectId)).ToList();
 
-    Assert.Equal(["Open item 1", "Open item 2"], items.Select(i => i.Title).Order());
-    Assert.All(items, i => Assert.False(i.IsComplete));
+    items.Select(i => i.Title).Order().ShouldBe(new[] { "Open item 1", "Open item 2" });
+    items.ShouldAllBe(i => !i.IsComplete);
   }
 
   private static ToDoItem NewItem(string title) =>

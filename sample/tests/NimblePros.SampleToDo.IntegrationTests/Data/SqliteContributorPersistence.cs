@@ -39,15 +39,15 @@ public sealed class SqliteContributorPersistence : IDisposable
     await using var readDb = new AppDbContext(_options);
     var saved = await readDb.Contributors.SingleAsync(cancellationToken);
 
-    Assert.True(saved.Id.Value > 0);
-    Assert.Equal("New Contributor", saved.Name.Value);
+    saved.Id.Value.ShouldBeGreaterThan(0);
+    saved.Name.Value.ShouldBe("New Contributor");
   }
 
   [Fact]
   public void ContributorIdFromStillRejectsNonPositiveValues()
   {
-    Assert.Throws<Vogen.ValueObjectValidationException>(() => ContributorId.From(0));
-    Assert.Throws<Vogen.ValueObjectValidationException>(() => ContributorId.From(-1));
+    Should.Throw<Vogen.ValueObjectValidationException>(() => ContributorId.From(0)).ShouldBeOfType<Vogen.ValueObjectValidationException>();
+    Should.Throw<Vogen.ValueObjectValidationException>(() => ContributorId.From(-1)).ShouldBeOfType<Vogen.ValueObjectValidationException>();
   }
 
   public void Dispose() => _connection.Dispose();

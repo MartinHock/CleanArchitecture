@@ -20,7 +20,7 @@ public class ToDoItemSearchServiceTests
   {
     var projects = await _service.GetAllIncompleteItemsAsync(ProjectId.From(0), string.Empty);
 
-    Assert.NotEmpty(projects.ValidationErrors);
+    projects.ValidationErrors.ShouldNotBeEmpty();
   }
 
   [Fact]
@@ -28,7 +28,7 @@ public class ToDoItemSearchServiceTests
   {
     var projects = await _service.GetAllIncompleteItemsAsync(ProjectId.From(100), "Hello");
 
-    Assert.Equal(ResultStatus.NotFound, projects.Status);
+    projects.Status.ShouldBe(ResultStatus.NotFound);
   }
 
   [Fact]
@@ -44,8 +44,46 @@ public class ToDoItemSearchServiceTests
 
     var projects = await _service.GetAllIncompleteItemsAsync(ProjectId.From(1), title);
 
-    Assert.Empty(projects.ValidationErrors);
-    Assert.Equal(projects.Value.First().Title.Value, title);
-    Assert.Equal(project.Items.Count(), projects.Value.Count);
+    projects.ValidationErrors.ShouldBeEmpty();
+    projects.Value.First().Title.Value.ShouldBe(title);
+    projects.Value.Count.ShouldBe(project.Items.Count());
+  }
+
+  [Fact]
+  public async Task ReturnsInvalidGivenNullSearchString()
+  {
+    var result = await _service.GetAllIncompleteItemsAsync(ProjectId.From(1), null!);
+    result.Status.ShouldBe(ResultStatus.Invalid);
+    result.ValidationErrors.Single().ErrorMessage.ShouldBe("searchString is required.");
+  }
+
+  [Fact]
+  public async Task ReturnsNotFoundGivenNoRemainingItems()
+  {
+    var project = new Project(ProjectName.From("Project"));
+    project.AddItem(new ToDoItem().MarkComplete());
+    _repo.FirstOrDefaultAsync(Arg.Any<ISpecification<Project>>(), Arg.Any<CancellationToken>())
+      .Returns(project);
+
+    var result = await _service.GetNextIncompleteItemAsync(ProjectId.From(1));
+
+    result.Status.ShouldBe(ResultStatus.NotFound);
+  }
+
+  [Fact]
+  public async Task ReturnsFirstIncompleteItem()
+  {
+    var project = new Project(ProjectName.From("Project"));
+    var first = new ToDoItem();
+    project.AddItem(new ToDoItem().MarkComplete());
+    project.AddItem(first);
+    project.AddItem(new ToDoItem());
+    _repo.FirstOrDefaultAsync(Arg.Any<ISpecification<Project>>(), Arg.Any<CancellationToken>())
+      .Returns(project);
+
+    var result = await _service.GetNextIncompleteItemAsync(ProjectId.From(1));
+
+    result.Status.ShouldBe(ResultStatus.Ok);
+    result.Value.ShouldBeSameAs(first);
   }
 }

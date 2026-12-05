@@ -23,10 +23,10 @@ public class EfRepositoryUpdate : BaseEfRepoTestFixture
         .FirstOrDefault(project => project.Name == initialName);
     if (newProject == null)
     {
-      Assert.NotNull(newProject);
+      newProject.ShouldNotBeNull();
       return;
     }
-    Assert.NotSame(project, newProject);
+    newProject.ShouldNotBeSameAs(project);
     var newName = Guid.NewGuid().ToString();
     newProject.UpdateName(ProjectName.From(newName));
 
@@ -37,8 +37,8 @@ public class EfRepositoryUpdate : BaseEfRepoTestFixture
     var updatedItem = (await repository.ListAsync(cancellationToken))
         .FirstOrDefault(project => project.Name == newName);
 
-    Assert.NotNull(updatedItem);
-    Assert.NotEqual(project.Name, updatedItem?.Name);
-    Assert.Equal(newProject.Id, updatedItem?.Id);
+    updatedItem.ShouldNotBeNull();
+    (updatedItem?.Name).ShouldNotBe(project.Name);
+    (updatedItem?.Id).ShouldBe(newProject.Id);
   }
 }

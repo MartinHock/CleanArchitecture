@@ -2,4 +2,5 @@
 global using Microsoft.Extensions.DependencyInjection;
 global using NimblePros.SharedKernel;
 global using NSubstitute;
+global using Shouldly;
 global using Xunit;

@@ -14,7 +14,7 @@ public class Project_AddItem
 
     _testProject.AddItem(_testItem);
 
-    Assert.Contains(_testItem, _testProject.Items);
+    _testProject.Items.ShouldContain(_testItem);
   }
 
   [Fact]
@@ -24,7 +24,8 @@ public class Project_AddItem
     Action action = () => _testProject.AddItem(null);
 #nullable enable
 
-    var ex = Assert.Throws<ArgumentNullException>(action);
-    Assert.Equal("newItem", ex.ParamName);
+    var ex = Should.Throw<ArgumentNullException>(action);
+    ex.ShouldBeOfType<ArgumentNullException>();
+    ex.ParamName.ShouldBe("newItem");
   }
 }

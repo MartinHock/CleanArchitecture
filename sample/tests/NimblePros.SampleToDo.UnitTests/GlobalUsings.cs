@@ -5,4 +5,5 @@ global using Microsoft.Extensions.Logging;
 global using NimblePros.SharedKernel;
 global using NSubstitute;
 global using NSubstitute.ReturnsExtensions;
+global using Shouldly;
 global using Xunit;

@@ -21,6 +21,6 @@ public class DeleteContributorService_DeleteContributor
   {
     var result = await _service.DeleteContributor(ContributorId.From(9999));
 
-    Assert.Equal(ResultStatus.NotFound, result.Status);
+    result.Status.ShouldBe(ResultStatus.NotFound);
   }
 }

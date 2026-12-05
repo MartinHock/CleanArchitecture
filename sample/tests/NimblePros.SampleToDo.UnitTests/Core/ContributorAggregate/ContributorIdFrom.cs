@@ -9,7 +9,7 @@ public class ContributorIdFrom
   {
     int validValue = 1;
     var contributorId = ContributorId.From(validValue);
-    Assert.Equal(validValue, contributorId.Value);
+    contributorId.Value.ShouldBe(validValue);
   }
 
   [Theory]
@@ -17,6 +17,6 @@ public class ContributorIdFrom
   [InlineData(-1)]
   public void ThrowsGivenInvalidValue(int invalidValue)
   {
-    Assert.Throws<Vogen.ValueObjectValidationException>(() => ContributorId.From(invalidValue));
+    Should.Throw<Vogen.ValueObjectValidationException>(() => ContributorId.From(invalidValue)).ShouldBeOfType<Vogen.ValueObjectValidationException>();
   }
 }
