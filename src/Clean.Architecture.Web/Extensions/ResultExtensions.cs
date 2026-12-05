@@ -51,9 +51,6 @@ public static class ResultExtensions
     this Result<TValue> result,
     Func<TValue, TResponse> mapResponse)
   {
-    ArgumentNullException.ThrowIfNull(result);
-    ArgumentNullException.ThrowIfNull(mapResponse);
-
     return ToOkOrNotFoundResult(result, mapResponse, "Update");
   }
 
