@@ -52,9 +52,15 @@ jobs:
         if: matrix.os == 'ubuntu-latest'
         shell: bash
         run: |
-          if git grep -inE 'Include="(Microsoft\.NET\.Test\.Sdk|xunit\.runner\.visualstudio|xunit\.v3\.mtp-off|coverlet\.collector)"' -- '*.csproj' '*.props' '*.targets'; then
+          if git grep -inE "(^|[[:space:]])(Include|Update)[[:space:]]*=[[:space:]]*['\"](Microsoft[.]NET[.]Test[.]Sdk|xunit[.]runner[.]visualstudio|xunit[.]v3[.]mtp-off|coverlet[.]collector)['\"]" -- '*.csproj' '*.props' '*.targets'; then
             echo "Legacy VSTest package references are not allowed in native MTP projects."
             exit 1
+          else
+            status=$?
+            if [ "$status" -ne 1 ]; then
+              echo "Legacy VSTest package inspection failed (exit $status)."
+              exit "$status"
+            fi
           fi
 
       # Explicit restore with environment vars for faster first-run
