@@ -63,6 +63,14 @@ public class SqlServerOnLinuxTests
       await migrator.MigrateAsync(cancellationToken: cancellationToken);
       (await db.Database.GetPendingMigrationsAsync(cancellationToken)).ShouldBeEmpty();
 
+      const string MigrationWithDbGeneratedIds = "20260424000000_UseDbGeneratedIds";
+      (await db.Database.GetAppliedMigrationsAsync(cancellationToken))
+        .ShouldContain(MigrationWithDbGeneratedIds);
+      var identityAfterUp = await db.Database
+        .SqlQuery<int>($"SELECT CONVERT(int, COLUMNPROPERTY(OBJECT_ID('Contributors'), 'Id', 'IsIdentity')) AS [Value]")
+        .SingleAsync(cancellationToken);
+      identityAfterUp.ShouldBe(1);
+
       // Existing rows survive and new rows get an IDENTITY-generated Id.
       var existing = await db.Database
         .SqlQuery<string>($"SELECT [Name] AS [Value] FROM [Contributors] WHERE [Id] = 42")
@@ -83,6 +91,12 @@ public class SqlServerOnLinuxTests
         .SqlQuery<string>($"SELECT [Name] AS [Value] FROM [Contributors]")
         .ToListAsync(cancellationToken);
       namesAfterDown.ShouldBe(["Existing", "New"], ignoreOrder: true);
+      var identityAfterDown = await db.Database
+        .SqlQuery<int>($"SELECT CONVERT(int, COLUMNPROPERTY(OBJECT_ID('Contributors'), 'Id', 'IsIdentity')) AS [Value]")
+        .SingleAsync(cancellationToken);
+      identityAfterDown.ShouldBe(0);
+      (await db.Database.GetAppliedMigrationsAsync(cancellationToken))
+        .ShouldNotContain(MigrationWithDbGeneratedIds);
     }
   }
 
