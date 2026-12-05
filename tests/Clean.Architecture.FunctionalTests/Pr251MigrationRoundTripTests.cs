@@ -35,14 +35,14 @@ public sealed class Pr251MigrationRoundTripTests
       """,ct);
 
     await RunScriptAsync(connection, Path.Combine(AppContext.BaseDirectory, "MigrationScripts", "Pr251Up.sql"),ct);
-    Assert.Equal(1, await ScalarAsync(connection, "SELECT COUNT(*) FROM [Contributors] WHERE [Id]=42 AND [Name]=N'Existing contributor'",ct));
-    Assert.Equal(1, await ScalarAsync(connection, "SELECT CONVERT(int, COLUMNPROPERTY(OBJECT_ID('Contributors'), 'Id', 'IsIdentity'))",ct));
+    (await ScalarAsync(connection, "SELECT COUNT(*) FROM [Contributors] WHERE [Id]=42 AND [Name]=N'Existing contributor'",ct)).ShouldBe(1);
+    (await ScalarAsync(connection, "SELECT CONVERT(int, COLUMNPROPERTY(OBJECT_ID('Contributors'), 'Id', 'IsIdentity'))",ct)).ShouldBe(1);
     await ExecuteAsync(connection, "INSERT INTO [Contributors] ([Name],[Status]) VALUES (N'Generated',1)",ct);
-    Assert.Equal(1, await ScalarAsync(connection, "SELECT COUNT(*) FROM [Contributors] WHERE [Name]=N'Generated' AND [Id]>42",ct));
+    (await ScalarAsync(connection, "SELECT COUNT(*) FROM [Contributors] WHERE [Name]=N'Generated' AND [Id]>42",ct)).ShouldBe(1);
     await RunScriptAsync(connection, Path.Combine(AppContext.BaseDirectory, "MigrationScripts", "Pr251Down.sql"),ct);
-    Assert.Equal(2, await ScalarAsync(connection, "SELECT COUNT(*) FROM [Contributors]",ct));
-    Assert.Equal(0, await ScalarAsync(connection, "SELECT CONVERT(int, COLUMNPROPERTY(OBJECT_ID('Contributors'), 'Id', 'IsIdentity'))",ct));
-    Assert.Equal(0, await ScalarAsync(connection, "SELECT COUNT(*) FROM [__EFMigrationsHistory] WHERE [MigrationId]=N'20260424000000_UseDbGeneratedIds'",ct));
+    (await ScalarAsync(connection, "SELECT COUNT(*) FROM [Contributors]",ct)).ShouldBe(2);
+    (await ScalarAsync(connection, "SELECT CONVERT(int, COLUMNPROPERTY(OBJECT_ID('Contributors'), 'Id', 'IsIdentity'))",ct)).ShouldBe(0);
+    (await ScalarAsync(connection, "SELECT COUNT(*) FROM [__EFMigrationsHistory] WHERE [MigrationId]=N'20260424000000_UseDbGeneratedIds'",ct)).ShouldBe(0);
   }
 
   private static async Task RunScriptAsync(SqlConnection connection, string path, CancellationToken ct)

@@ -17,7 +17,7 @@ public class ContributorConstructor
   {
     _testContributor = CreateContributor();
 
-    Assert.Equal(_testName, _testContributor.Name.Value);
+    _testContributor.Name.Value.ShouldBe(_testName);
   }
 }
 
@@ -41,8 +41,8 @@ public class ContributorUpdateName
 
     _testContributor.UpdateName(ContributorName.From(_testName));
 
-    Assert.Equal(initialHash, _testContributor.GetHashCode());
-    Assert.Equal(initialEvents, _testContributor.DomainEvents.Count);
+    _testContributor.GetHashCode().ShouldBe(initialHash);
+    _testContributor.DomainEvents.Count.ShouldBe(initialEvents);
   }
 
   [Fact]
@@ -54,7 +54,7 @@ public class ContributorUpdateName
 
     _testContributor.UpdateName(ContributorName.From(newName));
 
-    Assert.Equal(newName, _testContributor.Name.Value);
-    Assert.Single(_testContributor.DomainEvents);
+    _testContributor.Name.Value.ShouldBe(newName);
+    _testContributor.DomainEvents.ShouldHaveSingleItem();
   }
 }

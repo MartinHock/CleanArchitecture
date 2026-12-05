@@ -13,7 +13,7 @@ public class ToDoItemMarkComplete
 
     item.MarkComplete();
 
-    Assert.True(item.IsDone);
+    item.IsDone.ShouldBeTrue();
   }
 
   [Fact]
@@ -23,7 +23,7 @@ public class ToDoItemMarkComplete
 
     item.MarkComplete();
 
-    Assert.Single(item.DomainEvents);
-    Assert.IsType<ToDoItemCompletedEvent>(item.DomainEvents.First());
+    item.DomainEvents.ShouldHaveSingleItem();
+    item.DomainEvents.First().ShouldBeOfType<ToDoItemCompletedEvent>();
   }
 }
