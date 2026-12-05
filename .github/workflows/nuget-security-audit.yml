@@ -9,7 +9,7 @@ on:
       - '**/NuGet.Config'
       - '**/nuget.config'
       - '**/*.slnx'
-      - 'global.json'
+      - '**/global.json'
       - '.github/workflows/nuget-security-audit.yml'
   push:
     branches: [main]
@@ -20,7 +20,7 @@ on:
       - '**/NuGet.Config'
       - '**/nuget.config'
       - '**/*.slnx'
-      - 'global.json'
+      - '**/global.json'
       - '.github/workflows/nuget-security-audit.yml'
   schedule:
     - cron: '23 6 * * 1'
