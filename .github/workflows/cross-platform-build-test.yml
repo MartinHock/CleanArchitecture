@@ -88,8 +88,6 @@ jobs:
       - name: Run Functional Tests
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: dotnet test --project tests/Clean.Architecture.FunctionalTests/Clean.Architecture.FunctionalTests.csproj --configuration ${{ matrix.configuration }} --no-build --minimum-expected-tests 1 --results-directory TestResults/FunctionalTests -- --report-trx --coverage --coverage-output-format cobertura --filter-not-class Clean.Architecture.FunctionalTests.DockerAvailabilityTests --filter-not-class Clean.Architecture.FunctionalTests.SqlServerOnLinuxTests
-        env:
-          SKIP_SQL_SERVER_CONTAINER: ${{ matrix.os != 'ubuntu-latest' }}
 
       # Upstream requires a real SQL Server migration test on Linux; no SQLite fallback.
       - name: Verify SQL Server container on Ubuntu
@@ -136,6 +134,15 @@ jobs:
       # Run MTP tests using the already built sample solution.
       - name: Run sample test projects
         run: |
-          dotnet test --project sample/tests/NimblePros.SampleToDo.UnitTests/NimblePros.SampleToDo.UnitTests.csproj --configuration Release --no-build --minimum-expected-tests 1
-          dotnet test --project sample/tests/NimblePros.SampleToDo.IntegrationTests/NimblePros.SampleToDo.IntegrationTests.csproj --configuration Release --no-build --minimum-expected-tests 1
-          dotnet test --project sample/tests/NimblePros.SampleToDo.FunctionalTests/NimblePros.SampleToDo.FunctionalTests.csproj --configuration Release --no-build --minimum-expected-tests 1
+          dotnet test --project sample/tests/NimblePros.SampleToDo.UnitTests/NimblePros.SampleToDo.UnitTests.csproj --configuration Release --no-build --minimum-expected-tests 1 --results-directory TestResults/Sample/UnitTests -- --report-trx
+          dotnet test --project sample/tests/NimblePros.SampleToDo.IntegrationTests/NimblePros.SampleToDo.IntegrationTests.csproj --configuration Release --no-build --minimum-expected-tests 1 --results-directory TestResults/Sample/IntegrationTests -- --report-trx
+          dotnet test --project sample/tests/NimblePros.SampleToDo.FunctionalTests/NimblePros.SampleToDo.FunctionalTests.csproj --configuration Release --no-build --minimum-expected-tests 1 --results-directory TestResults/Sample/FunctionalTests -- --report-trx
+
+      - name: Upload Sample Test Results
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results-sample
+          path: 'TestResults/Sample/**/*.trx'
+          retention-days: 30
