@@ -23,13 +23,13 @@ on:
 jobs:
   build-and-test:
     name: Build & Test (.NET 11)
-    # Keep the required check name stable; temporarily validate macOS on Intel.
-    runs-on: ${{ matrix.os == 'macos-latest' && 'macos-26-intel' || matrix.os }}
+    # Isolated ARM64 evaluation; do not merge this diagnostic branch.
+    runs-on: macos-26
     
     # Matrix strategy tests all OS combinations
     strategy:
       matrix:
-        os: [windows-latest, ubuntu-latest, macos-latest]  # All major platforms
+        os: [macos-latest]  # Isolated macOS evaluation
         configuration: [Release]
       fail-fast: false  # Continue other jobs if one fails - get full picture
 
