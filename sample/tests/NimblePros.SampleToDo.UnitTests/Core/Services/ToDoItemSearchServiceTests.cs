@@ -20,7 +20,7 @@ public class ToDoItemSearchServiceTests
   {
     var projects = await _service.GetAllIncompleteItemsAsync(ProjectId.From(0), string.Empty);
 
-    Assert.NotEmpty(projects.ValidationErrors);
+    projects.ValidationErrors.ShouldNotBeEmpty();
   }
 
   [Fact]
@@ -28,7 +28,7 @@ public class ToDoItemSearchServiceTests
   {
     var projects = await _service.GetAllIncompleteItemsAsync(ProjectId.From(100), "Hello");
 
-    Assert.Equal(ResultStatus.NotFound, projects.Status);
+    projects.Status.ShouldBe(ResultStatus.NotFound);
   }
 
   [Fact]
@@ -44,8 +44,8 @@ public class ToDoItemSearchServiceTests
 
     var projects = await _service.GetAllIncompleteItemsAsync(ProjectId.From(1), title);
 
-    Assert.Empty(projects.ValidationErrors);
-    Assert.Equal(projects.Value.First().Title.Value, title);
-    Assert.Equal(project.Items.Count(), projects.Value.Count);
+    projects.ValidationErrors.ShouldBeEmpty();
+    projects.Value.First().Title.Value.ShouldBe(title);
+    projects.Value.Count.ShouldBe(project.Items.Count());
   }
 }

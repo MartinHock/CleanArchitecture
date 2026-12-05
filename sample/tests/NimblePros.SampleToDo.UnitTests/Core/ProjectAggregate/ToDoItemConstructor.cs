@@ -12,6 +12,6 @@ public class ToDoItemConstructor
     .WithDefaultValues()
     .Build();
 
-    Assert.Equal(item.Priority, Priority.Backlog);
+    item.Priority.ShouldBe(Priority.Backlog);
   }
 }

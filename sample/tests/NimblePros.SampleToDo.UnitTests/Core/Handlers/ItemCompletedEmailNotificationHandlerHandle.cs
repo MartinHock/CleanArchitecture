@@ -19,8 +19,7 @@ public class ItemCompletedEmailNotificationHandlerHandle
   public async Task ThrowsExceptionGivenNullEventArgument()
   {
 #nullable disable
-    Exception ex = await Assert.ThrowsAsync<ArgumentNullException>(
-        () => _handler.Handle(null, CancellationToken.None).AsTask());
+    (await Should.ThrowAsync<ArgumentNullException>(() => _handler.Handle(null, CancellationToken.None).AsTask())).ShouldBeOfType<ArgumentNullException>();
 #nullable enable
   }
 

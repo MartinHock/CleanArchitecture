@@ -20,7 +20,7 @@ public class EfRepositoryAdd : BaseEfRepoTestFixture
     var newProject = (await repository.ListAsync(cancellationToken))
                     .FirstOrDefault();
 
-    Assert.Equal(testProjectName, newProject?.Name);
-    Assert.True(newProject?.Id.Value > 0);
+    (newProject?.Name).ShouldBe(testProjectName);
+    (newProject?.Id.Value > 0).ShouldBeTrue();
   }
 }

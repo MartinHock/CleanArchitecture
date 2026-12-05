@@ -15,6 +15,6 @@ public class ContributorIdFrom
   [InlineData(-1)]
   public void ThrowsGivenInvalidValue(int invalidValue)
   {
-    Assert.Throws<Vogen.ValueObjectValidationException>(() => ContributorId.From(invalidValue));
+    Should.Throw<Vogen.ValueObjectValidationException>(() => ContributorId.From(invalidValue)).ShouldBeOfType<Vogen.ValueObjectValidationException>();
   }
 }

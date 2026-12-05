@@ -8,8 +8,8 @@ public class AspireIntegrationTests
         await using var builder = await DistributedApplicationTestingBuilder
             .CreateAsync<Projects.Clean_Architecture_AspireHost>(TestContext.Current.CancellationToken);
 
-        Assert.Contains(builder.Resources, resource => resource.Name == "sqlserver");
-        Assert.Contains(builder.Resources, resource => resource.Name == "papercut");
-        Assert.Contains(builder.Resources, resource => resource.Name == "web");
+        builder.Resources.ShouldContain(resource => resource.Name == "sqlserver");
+        builder.Resources.ShouldContain(resource => resource.Name == "papercut");
+        builder.Resources.ShouldContain(resource => resource.Name == "web");
     }
 }

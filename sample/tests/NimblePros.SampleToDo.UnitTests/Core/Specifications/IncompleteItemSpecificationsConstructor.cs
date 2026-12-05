@@ -19,8 +19,8 @@ public class IncompleteItemsSpecificationConstructor
 
     var filteredList = spec.Evaluate(items);
 
-    Assert.Contains(item1, filteredList);
-    Assert.Contains(item2, filteredList);
-    Assert.DoesNotContain(item3, filteredList);
+    filteredList.ShouldContain(item1);
+    filteredList.ShouldContain(item2);
+    filteredList.ShouldNotContain(item3);
   }
 }

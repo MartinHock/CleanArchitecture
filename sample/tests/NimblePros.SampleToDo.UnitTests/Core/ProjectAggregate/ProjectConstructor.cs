@@ -19,7 +19,7 @@ public class ProjectConstructor
   {
     _testProject = CreateProject();
 
-    Assert.Equal(_testName, _testProject.Name.Value);
+    _testProject.Name.Value.ShouldBe(_testName);
   }
 
   [Fact]
@@ -27,7 +27,7 @@ public class ProjectConstructor
   {
     _testProject = CreateProject();
 
-    Assert.NotNull(_testProject.Items);
+    _testProject.Items.ShouldNotBeNull();
   }
 
   [Fact]
@@ -35,7 +35,7 @@ public class ProjectConstructor
   {
     _testProject = CreateProject();
 
-    Assert.Equal(ProjectStatus.Complete, _testProject.Status);
+    _testProject.Status.ShouldBe(ProjectStatus.Complete);
   }
   [Fact]
   public void ProjectName_TooLong_ReturnsLocalizedMessage()
@@ -47,6 +47,6 @@ public class ProjectConstructor
     var message = ProjectErrorMessages.CoreProjectNameTooLong(100);
 
     // Assert: Should use fallback or loaded JSON (depending on setup)
-    Assert.Equal("Name cannot be longer than 100 characters", message);
+    message.ShouldBe("Name cannot be longer than 100 characters");
   }
 }

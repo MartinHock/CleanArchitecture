@@ -18,8 +18,8 @@ public class ContributorList : IClassFixture<CustomWebApplicationFactory<Program
   {
     var result = await _client.GetAndDeserializeAsync<ContributorListResponse>("/Contributors");
 
-    Assert.Equal(25, result.TotalCount);
-    Assert.Contains(result.Items, i => i.Name == "Fake 1");
-    Assert.Contains(result.Items, i => i.Name == "Fake 2");
+    result.TotalCount.ShouldBe(25);
+    result.Items.ShouldContain(i => i.Name == "Fake 1");
+    result.Items.ShouldContain(i => i.Name == "Fake 2");
   }
 }

@@ -18,7 +18,7 @@ public class ProjectList : IClassFixture<CustomWebApplicationFactory<Program>>
   {
     var result = await _client.GetAndDeserializeAsync<ProjectListResponse>("/Projects");
 
-    Assert.Single(result.Items);
-    Assert.Contains(result.Items, i => i.Name == SeedData.TestProject1.Name);
+    result.Items.ShouldHaveSingleItem();
+    result.Items.ShouldContain(i => i.Name == SeedData.TestProject1.Name);
   }
 }

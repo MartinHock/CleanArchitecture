@@ -18,7 +18,6 @@ public class EfRepositoryDelete : BaseEfRepoTestFixture
     await repository.DeleteAsync(project, cancellationToken);
 
     // verify it's no longer there
-    Assert.DoesNotContain(await repository.ListAsync(cancellationToken),
-        project => project.Name == initialName);
+    (await repository.ListAsync(cancellationToken)).ShouldNotContain(project => project.Name == initialName);
   }
 }
