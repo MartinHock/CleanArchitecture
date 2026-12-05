@@ -3,7 +3,7 @@ name: Cross-Platform Build & Test (Clean Architecture)
 on:
   push:
     branches:
-      - '**'
+      - main
     paths:
       - 'src/**'
       - 'tests/**'

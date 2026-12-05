@@ -3,7 +3,7 @@ name: Cross-Platform Build & Test (MinimalClean)
 on:
   push:
     branches:
-      - '**'
+      - main
     paths:
       - 'MinimalClean/**'
       - '.github/dependabot.yml'
